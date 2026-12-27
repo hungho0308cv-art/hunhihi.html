@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Xác Nhận Sự Thật - PUBG</title>
+    <style>
+        /* Biến màu chủ đề PUBG Dark Mode */
+        :root {
+            --bg-dark: #0f172a;
+            --bg-darker: #090d16;
+            --card-bg: #1e293b;
+            --pubg-gold: #f2a900;
+            --pubg-gold-glow: rgba(242, 169, 0, 0.35);
+            --btn-yes: #16a34a;
+            --btn-yes-hover: #22c55e;
+            --btn-no: #dc2626;
+            --btn-no-hover: #ef4444;
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        /* Reset cơ bản */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(242, 169, 0, 0.12) 0%, transparent 50%),
+                linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-darker) 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow: hidden; /* Tránh thanh cuộn khi nút nhảy */
+        }
+
+        /* Thẻ Card trung tâm */
+        .card {
+            background-color: var(--card-bg);
+            border: 2px solid rgba(242, 169, 0, 0.5);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 25px var(--pubg-gold-glow);
+            border-radius: 20px;
+            padding: 32px 24px;
+            width: 100%;
+            max-width: 460px;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            transition: transform 0.3s ease;
+        }
+
+        /* Nhãn PUBG nhỏ phía trên */
+        .badge {
+            display: inline-block;
+            background: rgba(242, 169, 0, 0.15);
+            color: var(--pubg-gold);
+            border: 1px solid var(--pubg-gold);
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        /* Tiêu đề chính */
+        h1 {
+            font-size: 1.75rem;
+            font-weight: 800;
+            line-height: 1.35;
+            margin-bottom: 16px;
+            color: var(--text-light);
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Dòng chữ trêu chọc */
+        .tease-msg {
+            min-height: 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--pubg-gold);
+            margin-bottom: 28px;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        /* Vùng chứa nút */
+        .btn-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            min-height: 60px;
+        }
+
+        /* Kiểu dáng nút chung */
+        .btn {
+            border: none;
+            border-radius: 12px;
+            padding: 14px 28px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+            transition: background-color 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+            user-select: none;
+        }
+
+        /* Nút Đúng */
+        .btn-yes {
+            background-color: var(--btn-yes);
+            box-shadow: 0 6px 20px rgba(22, 163, 74, 0.4);
+            z-index: 20;
+            transform-origin: center;
+        }
+
+        .btn-yes:hover {
+            background-color: var(--btn-yes-hover);
+            box-shadow: 0 8px 25px rgba(34, 197, 94, 0.55);
+        }
+
+        /* Nút Không */
+        .btn-no {
+            background-color: var(--btn-no);
+            box-shadow: 0 6px 20px rgba(220, 38, 38, 0.4);
+            z-index: 50;
+            /* Không dùng transition cho left/top quá chậm để tạo cảm giác né nhanh */
+            transition: left 0.12s ease-out, top 0.12s ease-out, background-color 0.2s ease;
+        }
+
+        .btn-no:hover {
+            background-color: var(--btn-no-hover);
+        }
+
+        /* Màn hình chúc mừng */
+        .hidden {
+            display: none !important;
+        }
+
+        .celebration-icon {
+            font-size: 4rem;
+            margin-bottom: 12px;
+            animation: bounce 1s infinite alternate;
+        }
+
+        @keyframes bounce {
+            from { transform: translateY(0) scale(1); }
+            to { transform: translateY(-10px) scale(1.1); }
+        }
+
+        .btn-reset {
+            background-color: var(--pubg-gold);
+            color: #0f172a;
+            margin-top: 24px;
+            box-shadow: 0 6px 20px var(--pubg-gold-glow);
+        }
+
+        .btn-reset:hover {
+            background-color: #fbbf24;
+            transform: translateY(-2px);
+        }
+
+        /* Hiệu ứng pháo giấy CSS (Confetti) */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 100;
+        }
+
+        .confetti {
+            position: absolute;
+            top: -15px;
+            width: 10px;
+            height: 10px;
+            opacity: 0.9;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Responsive cho màn hình nhỏ */
+        @media (max-width: 480px) {
+            .card {
+                padding: 28px 18px;
+            }
+            h1 {
+                font-size: 1.45rem;
+            }
+            .btn {
+                padding: 12px 22px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Vùng chứa hiệu ứng pháo giấy -->
+    <div id="confettiContainer" class="confetti-container"></div>
+
+    <!-- Thẻ nội dung chính -->
+    <div class="card">
+        <!-- Giao diện câu hỏi -->
+        <div id="questionView">
+            <div class="badge">🎯 KHẢO SÁT NHANH PUBG</div>
+            <h1>Tú Băn PUBG Cực gà đúng không?</h1>
+            <p id="teaseMessage" class="tease-msg">Chọn một đáp án thật lòng nhé 👇</p>
+            
+            <div class="btn-group">
+                <button id="btnYes" class="btn btn-yes">Đúng</button>
+                <button id="btnNo" class="btn btn-no">Không</button>
+            </div>
+        </div>
+
+        <!-- Giao diện sau khi ấn Đúng -->
+        <div id="successView" class="hidden">
+            <div class="badge">🍗 WINNER WINNER</div>
+            <div class="celebration-icon">😂</div>
+            <h1>Biết ngay mà! Chuẩn không cần chỉnh</h1>
+            <p class="tease-msg">Cảm ơn đã dũng cảm thừa nhận sự thật! 🎯</p>
+            <button id="btnReset" class="btn btn-reset">Chơi lại</button>
+        </div>
+    </div>
+
+    <script>
+        // Lấy các phần tử DOM cần thiết
+        const questionView = document.getElementById('questionView');
+        const successView = document.getElementById('successView');
+        const btnYes = document.getElementById('btnYes');
+        const btnNo = document.getElementById('btnNo');
+        const btnReset = document.getElementById('btnReset');
+        const teaseMessage = document.getElementById('teaseMessage');
+        const confettiContainer = document.getElementById('confettiContainer');
+
+        // Danh sách các câu trêu chọc khi cố tình bấm nút "Không"
+        const teaseTexts = [
+            "Định chối à? 😏",
+            "Không ấn được đâu! 😜",
+            "Sự thật vẫn là sự thật! 🎯",
+            "Chịu thua đi! 😂",
+            "Tay nhanh hơn não à? 🤪",
+            "Nút này bị hỏng rồi bro! 🛠️",
+            "Đừng cố nữa, bấm Đúng đi! 🔥",
+            "Gà thì nhận đi ngại gì! 🐔"
+        ];
+
+        // Biến theo dõi trạng thái
+        let dodgeCount = 0;
+        let yesScale = 1;
+
+        /**
+         * Hàm kiểm tra hai hình chữ nhật có chồng lấn nhau không (kèm khoảng đệm an toàn)
+         */
+        function isOverlapping(rect1, rect2, padding = 16) {
+            return !(
+                rect1.right + padding < rect2.left ||
+                rect1.left - padding > rect2.right ||
+                rect1.bottom + padding < rect2.top ||
+                rect1.top - padding > rect2.bottom
+            );
+        }
+
+        /**
+         * Hàm làm nút "Không" nhảy tới vị trí ngẫu nhiên an toàn trong màn hình
+         */
+        function moveNoButton(event) {
+            // Ngăn chặn hành vi click/chạm mặc định
+            if (event) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+
+            // Tăng số lần né và cập nhật câu trêu chọc
+            const msgIndex = dodgeCount % teaseTexts.length;
+            teaseMessage.textContent = teaseTexts[msgIndex];
+            teaseMessage.style.transform = 'scale(1.08)';
+            setTimeout(() => {
+                teaseMessage.style.transform = 'scale(1)';
+            }, 150);
+
+            dodgeCount++;
+
+            // Làm nút "Đúng" to dần lên (giới hạn tối đa scale 1.8 để không vỡ giao diện)
+            if (yesScale < 1.8) {
+                yesScale += 0.1;
+                btnYes.style.transform = `scale(${yesScale})`;
+            }
+
+            // Chuyển nút "Không" sang vị trí cố định (fixed)
+            btnNo.style.position = 'fixed';
+
+            const btnWidth = btnNo.offsetWidth || 100;
+            const btnHeight = btnNo.offsetHeight || 48;
+            const margin = 16; // Khoảng cách an toàn với viền màn hình
+
+            const maxX = Math.max(margin, window.innerWidth - btnWidth - margin);
+            const maxY = Math.max(margin, window.innerHeight - btnHeight - margin);
+
+            // Lấy vị trí hiện tại của nút "Đúng" để tránh đè lên nhau
+            const yesRect = btnYes.getBoundingClientRect();
+
+            let randomX = margin;
+            let randomY = margin;
+            let attempts = 0;
+            const maxAttempts = 50;
+
+            // Tìm vị trí ngẫu nhiên không chồng lên nút "Đúng"
+            do {
+                randomX = Math.floor(Math.random() * (maxX - margin + 1)) + margin;
+                randomY = Math.floor(Math.random() * (maxY - margin + 1)) + margin;
+
+                const candidateRect = {
+                    left: randomX,
+                    top: randomY,
+                    right: randomX + btnWidth,
+                    bottom: randomY + btnHeight
+                };
+
+                if (!isOverlapping(candidateRect, yesRect, 20)) {
+                    break;
+                }
+                attempts++;
+            } while (attempts < maxAttempts);
+
+            btnNo.style.left = `${randomX}px`;
+            btnNo.style.top = `${randomY}px`;
+        }
+
+        /**
+         * Hàm tạo hiệu ứng pháo giấy (confetti) bằng CSS/JS thuần
+         */
+        function triggerConfetti() {
+            confettiContainer.innerHTML = '';
+            const colors = ['#f2a900', '#22c55e', '#ef4444', '#38bdf8', '#f472b6', '#ffffff'];
+            const count = 80;
+
+            for (let i = 0; i < count; i++) {
+                const piece = document.createElement('div');
+                piece.classList.add('confetti');
+
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                const size = Math.random() * 8 + 6;
+                const left = Math.random() * 100;
+                const duration = Math.random() * 2 + 2.5;
+                const delay = Math.random() * 0.6;
+
+                piece.style.backgroundColor = color;
+                piece.style.width = `${size}px`;
+                piece.style.height = `${size * (Math.random() > 0.5 ? 1 : 0.5)}px`;
+                piece.style.left = `${left}vw`;
+                piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                piece.style.animationDuration = `${duration}s`;
+                piece.style.animationDelay = `${delay}s`;
+
+                confettiContainer.appendChild(piece);
+            }
+        }
+
+        /**
+         * Hàm đặt lại trạng thái ban đầu khi ấn "Chơi lại"
+         */
+        function resetGame() {
+            dodgeCount = 0;
+            yesScale = 1;
+            btnYes.style.transform = 'scale(1)';
+            btnNo.style.position = '';
+            btnNo.style.left = '';
+            btnNo.style.top = '';
+            teaseMessage.textContent = 'Chọn một đáp án thật lòng nhé 👇';
+            confettiContainer.innerHTML = '';
+
+            successView.classList.add('hidden');
+            questionView.classList.remove('hidden');
+        }
+
+        // Gắn các sự kiện né cho nút "Không" (chuột, cảm ứng và click)
+        btnNo.addEventListener('mouseenter', moveNoButton);
+        btnNo.addEventListener('touchstart', moveNoButton, { passive: false });
+        btnNo.addEventListener('click', moveNoButton);
+
+        // Xử lý khi ấn nút "Đúng"
+        btnYes.addEventListener('click', () => {
+            questionView.classList.add('hidden');
+            successView.classList.remove('hidden');
+            // Đưa nút "Không" về vị trí cũ để không lơ lửng khi chuyển màn
+            btnNo.style.position = '';
+            btnNo.style.left = '';
+            btnNo.style.top = '';
+            triggerConfetti();
+        });
+
+        // Xử lý khi ấn nút "Chơi lại"
+        btnReset.addEventListener('click', resetGame);
+    </script>
+</body>
+</html>
